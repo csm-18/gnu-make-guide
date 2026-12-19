@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GNU Make: Zero to Pro — Static Documentation</title>
+  <style>
+    :root {
+      --bg-body: #090d16;
+      --bg-sidebar: #0d131f;
+      --bg-card: #111827;
+      --bg-code: #0b1120;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.12);
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --purple: #c084fc;
+      --pink: #f472b6;
+      --rose: #fb7185;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Table of Contents */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      padding: 1.25rem 1rem 2.5rem;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #052e16;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .toc-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .toc-heading {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      padding: 0 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 0.32rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-list a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent);
+    }
+
+    /* Main Documentation Content */
+    .main {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2.5rem 3rem 5rem;
+      max-width: 980px;
+    }
+
+    .hero {
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-sky { background: rgba(56, 189, 248, 0.12); color: var(--sky); border-color: rgba(56, 189, 248, 0.25); }
+    .badge-amber { background: rgba(251, 191, 36, 0.12); color: var(--amber); border-color: rgba(251, 191, 36, 0.25); }
+    .badge-purple { background: rgba(192, 132, 252, 0.12); color: var(--purple); border-color: rgba(192, 132, 252, 0.25); }
+    .badge-rose { background: rgba(251, 113, 133, 0.12); color: var(--rose); border-color: rgba(251, 113, 133, 0.25); }
+
+    h1 {
+      font-size: 2.25rem;
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .module-header {
+      margin: 3.5rem 0 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-header h2 {
+      font-size: 1.6rem;
+      margin: 0.25rem 0 0;
+      color: #fff;
+      letter-spacing: -0.015em;
+    }
+
+    article.lesson {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    article.lesson h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.18rem;
+      color: #f8fafc;
+    }
+
+    article.lesson p {
+      margin: 0.6rem 0;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    article.lesson ul,
+    article.lesson ol {
+      margin: 0.6rem 0;
+      padding-left: 1.35rem;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    article.lesson li {
+      margin-bottom: 0.3rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      margin: 0.9rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Syntax Highlighting Classes */
+    .c { color: #64748b; font-style: italic; } /* comment */
+    .t { color: #34d399; font-weight: 600; }  /* target */
+    .v { color: #fbbf24; }                    /* variable */
+    .a { color: #f472b6; font-weight: 600; }  /* automatic var */
+    .f { color: #38bdf8; }                    /* function */
+    .k { color: #c084fc; font-weight: 600; }  /* keyword/directive */
+    .o { color: #94a3b8; }                    /* operator */
+    .tab-mark {
+      display: inline-block;
+      color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.08);
+      border-bottom: 1px dashed rgba(52, 211, 153, 0.35);
+      font-size: 0.72em;
+      padding: 0 3px;
+      margin-right: 4px;
+      border-radius: 2px;
+      user-select: none;
+    }
+
+    .callout {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--amber);
+      background: rgba(251, 191, 36, 0.07);
+      font-size: 0.88rem;
+      color: #fde68a;
+    }
+
+    .callout strong {
+      color: var(--amber);
+    }
+
+    /* Cheat Sheet Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--bg-code);
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 0.82rem;
+    }
+
+    /* Mobile / Responsive */
+    @media (max-width: 900px) {
+      body {
+        display: block;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 360px;
+      }
+      .main {
+        margin-left: 0;
+        padding: 1.75rem 1.25rem 3.5rem;
+      }
+    }
+
+    /* Print Friendly */
+    @media print {
+      .sidebar { display: none; }
+      .main { margin-left: 0; max-width: 100%; padding: 0; }
+      html, body { background: #fff; color: #000; }
+      article.lesson, pre, table { border-color: #cbd5e1; background: #f8fafc; color: #000; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Static Table of Contents Sidebar -->
+  <nav class="sidebar" aria-label="Table of Contents">
+    <a href="#top" class="brand">
+      <div class="brand-icon">Mk</div>
+      <div>
+        <div class="brand-title">GNU Make: Zero → Pro</div>
+        <div class="brand-sub">Static Offline Guide</div>
+      </div>
+    </a>
+
+    <div class="toc-group">
+      <div class="toc-heading">1. Zero — Foundations</div>
+      <ul class="toc-list">
+        <li><a href="#z1">1.1 What is GNU Make?</a></li>
+        <li><a href="#z2">1.2 Installing Make</a></li>
+        <li><a href="#z3">1.3 Your First Makefile</a></li>
+        <li><a href="#z4">1.4 Tabs vs. Spaces</a></li>
+        <li><a href="#z5">1.5 Targets, Prerequisites &amp; Recipes</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-group">
+      <div class="toc-heading">2. Beginner — Core Concepts</div>
+      <ul class="toc-list">
+        <li><a href="#b1">2.1 Variables</a></li>
+        <li><a href="#b2">2.2 Automatic Variables</a></li>
+        <li><a href="#b3">2.3 Phony Targets (.PHONY)</a></li>
+        <li><a href="#b4">2.4 Comments &amp; Echoing (@)</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-group">
+      <div class="toc-heading">3. Intermediate — Scalability</div>
+      <ul class="toc-list">
+        <li><a href="#i1">3.1 Pattern Rules (%.o: %.c)</a></li>
+        <li><a href="#i2">3.2 Built-in Functions</a></li>
+        <li><a href="#i3">3.3 Assignment Operators</a></li>
+        <li><a href="#i4">3.4 Order-Only Prerequisites</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-group">
+      <div class="toc-heading">4. Advanced — Architecture</div>
+      <ul class="toc-list">
+        <li><a href="#a1">4.1 Conditionals (ifeq / ifdef)</a></li>
+        <li><a href="#a2">4.2 Multi-Directory Projects</a></li>
+        <li><a href="#a3">4.3 Auto Header Deps (-MMD -MP)</a></li>
+        <li><a href="#a4">4.4 Parallel Builds (-j)</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-group">
+      <div class="toc-heading">5. Pro — Mastery &amp; Real-World</div>
+      <ul class="toc-list">
+        <li><a href="#p1">5.1 Meta-Programming (eval/call)</a></li>
+        <li><a href="#p2">5.2 Debugging Make (-n, -p, --debug)</a></li>
+        <li><a href="#p3">5.3 Cross-Compilation &amp; Toolchains</a></li>
+        <li><a href="#p4">5.4 Production C/C++ Template</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-group">
+      <div class="toc-heading">Reference</div>
+      <ul class="toc-list">
+        <li><a href="#cheatsheet">Quick-Reference Cheat Sheet</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Read-Only Documentation -->
+  <main class="main" id="top">
+    <header class="hero">
+      <span class="badge">Static Documentation &bull; Pure HTML/CSS &bull; Zero JS</span>
+      <h1>GNU Make: Zero to Pro</h1>
+      <p class="lead">A complete, read-only, offline-ready reference guide covering GNU Make from your very first <code>Makefile</code> to production build architectures, meta-programming, and cross-compilation.</p>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MODULE 1: ZERO — FOUNDATIONS                                      -->
+    <!-- ================================================================= -->
+    <section id="module-zero">
+      <div class="module-header">
+        <span class="badge">Module 1 &bull; Zero</span>
+        <h2>Foundations</h2>
+      </div>
+
+      <article class="lesson" id="z1">
+        <h3>1.1 What is GNU Make?</h3>
+        <p>GNU Make is a build automation tool that inspects a file called <code>Makefile</code>, compares file modification timestamps, and executes only the commands required to bring your targets up to date.</p>
+        <p>In a project with hundreds of source files, editing a single file means Make only recompiles that file and re-links the final binary—saving significant time compared to running a shell script that rebuilds everything from scratch.</p>
+      </article>
+
+      <article class="lesson" id="z2">
+        <h3>1.2 Installing Make</h3>
+        <p>Check whether Make is already available on your system, or install it using your package manager:</p>
+        <pre><code><span class="c"># Verify installation</span>
+make --version
+
+<span class="c"># Debian / Ubuntu</span>
+sudo apt update &amp;&amp; sudo apt install build-essential
+
+<span class="c"># macOS (via Xcode Command Line Tools or Homebrew)</span>
+xcode-select --install
+brew install make   <span class="c"># installs GNU Make 4.x as `gmake`</span>
+
+<span class="c"># Windows (MSYS2 / Winget / Chocolatey)</span>
+winget install GnuWin32.Make</code></pre>
+      </article>
+
+      <article class="lesson" id="z3">
+        <h3>1.3 Your First Makefile</h3>
+        <p>Create a file named <code>Makefile</code> (capital <strong>M</strong>, no file extension) in your project directory:</p>
+        <pre><code><span class="c"># Build the executable "app" from object files</span>
+<span class="t">app</span><span class="o">:</span> main.o utils.o
+<span class="tab-mark">&rarr;</span>gcc main.o utils.o -o app
+
+<span class="t">main.o</span><span class="o">:</span> main.c
+<span class="tab-mark">&rarr;</span>gcc -c main.c -o main.o
+
+<span class="t">utils.o</span><span class="o">:</span> utils.c
+<span class="tab-mark">&rarr;</span>gcc -c utils.c -o utils.o</code></pre>
+        <p>Run <code>make</code> with no arguments to build the <strong>default goal</strong> (the first non-dot target in the file, which is <code>app</code> here).</p>
+      </article>
+
+      <article class="lesson" id="z4">
+        <h3>1.4 The Infamous Tabs vs. Spaces Rule</h3>
+        <p>Every recipe line in a Makefile <strong>must</strong> begin with a literal ASCII Tab character (<code>\t</code>). If your editor converts tabs into spaces, GNU Make immediately fails with:</p>
+        <pre><code>Makefile:2: *** missing separator.  Stop.</code></pre>
+        <div class="callout">
+          <strong>Tip:</strong> In VS Code, Vim, or Nano, ensure indentation is set to real Tabs when editing a <code>Makefile</code>. (The <code>&rarr;</code> markers in this guide indicate literal Tab characters.)
+        </div>
+      </article>
+
+      <article class="lesson" id="z5">
+        <h3>1.5 Targets, Prerequisites &amp; Recipes</h3>
+        <p>Every rule in GNU Make follows the same three-part anatomy:</p>
+        <pre><code><span class="t">target</span><span class="o">:</span> prerequisite1 prerequisite2
+<span class="tab-mark">&rarr;</span>recipe-command-1
+<span class="tab-mark">&rarr;</span>recipe-command-2</code></pre>
+        <ul>
+          <li><strong>Target:</strong> Usually the file to generate (e.g., <code>app</code>, <code>main.o</code>), or an action name (e.g., <code>clean</code>).</li>
+          <li><strong>Prerequisites:</strong> Files that must exist and be up to date before the target's recipe runs.</li>
+          <li><strong>Recipe:</strong> Shell commands that produce the target. Each line runs in its own separate subshell.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODULE 2: BEGINNER — CORE CONCEPTS                                -->
+    <!-- ================================================================= -->
+    <section id="module-beginner">
+      <div class="module-header">
+        <span class="badge badge-sky">Module 2 &bull; Beginner</span>
+        <h2>Core Concepts</h2>
+      </div>
+
+      <article class="lesson" id="b1">
+        <h3>2.1 Variables</h3>
+        <p>Variables keep your Makefiles DRY and easy to configure. Reference them with <code>$(VAR)</code> or <code>${VAR}</code>.</p>
+        <pre><code><span class="v">CC</span>     <span class="o">:=</span> gcc
+<span class="v">CFLAGS</span> <span class="o">:=</span> -Wall -Wextra -O2
+<span class="v">TARGET</span> <span class="o">:=</span> app
+<span class="v">OBJS</span>   <span class="o">:=</span> main.o utils.o
+
+<span class="t">$(TARGET)</span><span class="o">:</span> $(OBJS)
+<span class="tab-mark">&rarr;</span>$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)</code></pre>
+      </article>
+
+      <article class="lesson" id="b2">
+        <h3>2.2 Automatic Variables (<code>$@</code>, <code>$&lt;</code>, <code>$^</code>)</h3>
+        <p>Automatic variables are populated by Make for every rule so you never have to repeat target or prerequisite names inside recipes:</p>
+        <pre><code><span class="t">app</span><span class="o">:</span> main.o utils.o
+<span class="tab-mark">&rarr;</span>$(CC) <span class="a">$^</span> -o <span class="a">$@</span>
+
+<span class="t">main.o</span><span class="o">:</span> main.c utils.h
+<span class="tab-mark">&rarr;</span>$(CC) $(CFLAGS) -c <span class="a">$&lt;</span> -o <span class="a">$@</span></code></pre>
+        <ul>
+          <li><code>$@</code> — Name of the target (e.g., <code>main.o</code>).</li>
+          <li><code>$&lt;</code> — Name of the <strong>first</strong> prerequisite (e.g., <code>main.c</code>).</li>
+          <li><code>$^</code> — Names of <strong>all</strong> prerequisites, with duplicates removed.</li>
+          <li><code>$?</code> — Only prerequisites that are newer than the target.</li>
+        </ul>
+      </article>
+
+      <article class="lesson" id="b3">
+        <h3>2.3 Phony Targets (<code>.PHONY</code>)</h3>
+        <p>If a file named <code>clean</code> exists in your directory, running <code>make clean</code> will report <code>'clean' is up to date.</code> and skip the recipe. Declaring action targets with <code>.PHONY</code> tells Make they are commands, not files.</p>
+        <pre><code><span class="k">.PHONY</span><span class="o">:</span> all clean test
+
+<span class="t">all</span><span class="o">:</span> app
+
+<span class="t">clean</span><span class="o">:</span>
+<span class="tab-mark">&rarr;</span>rm -f app *.o
+
+<span class="t">test</span><span class="o">:</span> app
+<span class="tab-mark">&rarr;</span>./app --run-tests</code></pre>
+      </article>
+
+      <article class="lesson" id="b4">
+        <h3>2.4 Comments &amp; Echoing (<code>@</code>)</h3>
+        <p>Lines starting with <code>#</code> are comments. By default, Make prints every recipe command before running it. Prefix a command with <code>@</code> to silence echoing:</p>
+        <pre><code><span class="c"># Silent echo keeps output clean</span>
+<span class="t">greet</span><span class="o">:</span>
+<span class="tab-mark">&rarr;</span>@echo "Build complete!"</code></pre>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODULE 3: INTERMEDIATE — SCALABILITY                              -->
+    <!-- ================================================================= -->
+    <section id="module-intermediate">
+      <div class="module-header">
+        <span class="badge badge-amber">Module 3 &bull; Intermediate</span>
+        <h2>Scalability</h2>
+      </div>
+
+      <article class="lesson" id="i1">
+        <h3>3.1 Pattern Rules (<code>%.o: %.c</code>)</h3>
+        <p>The <code>%</code> wildcard (the <em>stem</em>) lets one rule compile any number of source files:</p>
+        <pre><code><span class="t">app</span><span class="o">:</span> main.o utils.o parser.o
+<span class="tab-mark">&rarr;</span>$(CC) <span class="a">$^</span> -o <span class="a">$@</span>
+
+<span class="t">%.o</span><span class="o">:</span> %.c
+<span class="tab-mark">&rarr;</span>$(CC) $(CFLAGS) -c <span class="a">$&lt;</span> -o <span class="a">$@</span></code></pre>
+      </article>
+
+      <article class="lesson" id="i2">
+        <h3>3.2 Built-in Functions</h3>
+        <p>Built-in functions use the syntax <code>$(function arg1,arg2)</code>:</p>
+        <pre><code><span class="v">SRCS</span>    <span class="o">:=</span> <span class="f">$(wildcard src/*.c)</span>
+<span class="v">OBJS</span>    <span class="o">:=</span> <span class="f">$(patsubst src/%.c,build/%.o,$(SRCS))</span>
+<span class="v">GIT_SHA</span> <span class="o">:=</span> <span class="f">$(shell git rev-parse --short HEAD)</span>
+<span class="v">TESTS</span>   <span class="o">:=</span> <span class="f">$(filter %_test.c,$(SRCS))</span></code></pre>
+        <div class="callout">
+          <strong>Pitfall:</strong> Avoid extra spaces after commas in Make function calls—Make preserves those spaces literally in the arguments.
+        </div>
+      </article>
+
+      <article class="lesson" id="i3">
+        <h3>3.3 Recursive vs. Immediate Assignment</h3>
+        <p>Choose the right assignment operator to avoid subtle bugs and slow builds:</p>
+        <pre><code><span class="v">A</span> <span class="o">=</span> $(B)     <span class="c"># Recursive: expanded every time A is used</span>
+<span class="v">B</span> <span class="o">:=</span> foo     <span class="c"># Immediate: expanded once at definition (preferred)</span>
+<span class="v">C</span> <span class="o">?=</span> bar     <span class="c"># Conditional: set only if C is not yet defined</span>
+<span class="v">B</span> <span class="o">+=</span> baz     <span class="c"># Append: adds " baz" to existing value</span></code></pre>
+      </article>
+
+      <article class="lesson" id="i4">
+        <h3>3.4 Order-Only Prerequisites (<code>|</code>)</h3>
+        <p>Directories update their modification timestamp every time a file is created inside them. Placing <code>build</code> after a pipe (<code>|</code>) ensures the directory exists first without triggering rebuilds when its timestamp changes:</p>
+        <pre><code><span class="t">build/%.o</span><span class="o">:</span> src/%.c | build
+<span class="tab-mark">&rarr;</span>$(CC) $(CFLAGS) -c <span class="a">$&lt;</span> -o <span class="a">$@</span>
+
+<span class="t">build</span><span class="o">:</span>
+<span class="tab-mark">&rarr;</span>mkdir -p <span class="a">$@</span></code></pre>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODULE 4: ADVANCED — CONTROL & ARCHITECTURE                       -->
+    <!-- ================================================================= -->
+    <section id="module-advanced">
+      <div class="module-header">
+        <span class="badge badge-purple">Module 4 &bull; Advanced</span>
+        <h2>Control &amp; Architecture</h2>
+      </div>
+
+      <article class="lesson" id="a1">
+        <h3>4.1 Conditionals (<code>ifeq</code> / <code>ifdef</code>)</h3>
+        <p>Conditionals are evaluated when Make parses the Makefile, making them ideal for Debug vs. Release builds:</p>
+        <pre><code><span class="v">MODE</span> <span class="o">?=</span> debug
+
+<span class="k">ifeq</span> ($(MODE),release)
+    <span class="v">CFLAGS</span> <span class="o">:=</span> -O3 -DNDEBUG
+<span class="k">else</span>
+    <span class="v">CFLAGS</span> <span class="o">:=</span> -g -O0 -Wall
+<span class="k">endif</span>
+
+<span class="k">ifdef</span> VERBOSE
+    <span class="v">Q</span> <span class="o">:=</span>
+<span class="k">else</span>
+    <span class="v">Q</span> <span class="o">:=</span> @
+<span class="k">endif</span></code></pre>
+      </article>
+
+      <article class="lesson" id="a2">
+        <h3>4.2 Multi-Directory Projects</h3>
+        <p>Rather than spawning sub-processes with <code>$(MAKE) -C subdir</code> (which hides cross-directory dependencies from the build graph), prefer <strong>non-recursive Make</strong> using <code>include</code>:</p>
+        <pre><code><span class="k">include</span> src/core/core.mk
+<span class="k">include</span> src/net/net.mk</code></pre>
+        <p>This gives GNU Make one complete dependency graph (DAG) for accurate incremental and parallel builds.</p>
+      </article>
+
+      <article class="lesson" id="a3">
+        <h3>4.3 Auto-Generated Header Dependencies (<code>-MMD -MP</code>)</h3>
+        <p>Compiler flags <code>-MMD -MP</code> automatically generate <code>.d</code> files listing every header a <code>.c</code> file includes. Pull them back into Make with <code>-include</code> (the leading dash ignores missing files on a clean build):</p>
+        <pre><code><span class="v">CPPFLAGS</span> <span class="o">:=</span> -Iinclude -MMD -MP
+<span class="v">OBJS</span>     <span class="o">:=</span> $(SRCS:.c=.o)
+<span class="v">DEPS</span>     <span class="o">:=</span> $(OBJS:.o=.d)
+
+<span class="k">-include</span> $(DEPS)</code></pre>
+      </article>
+
+      <article class="lesson" id="a4">
+        <h3>4.4 Parallel Builds (<code>-j</code>)</h3>
+        <p>Run independent rules concurrently across all CPU cores:</p>
+        <pre><code><span class="c"># Run 8 parallel jobs and group stdout cleanly per target</span>
+make -j8 -O
+
+<span class="c"># Auto-detect CPU count on Linux</span>
+make -j$(nproc)</code></pre>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODULE 5: PRO — MASTERY & REAL-WORLD                              -->
+    <!-- ================================================================= -->
+    <section id="module-pro">
+      <div class="module-header">
+        <span class="badge badge-rose">Module 5 &bull; Pro</span>
+        <h2>Mastery &amp; Real-World</h2>
+      </div>
+
+      <article class="lesson" id="p1">
+        <h3>5.1 Meta-Programming (<code>define</code>, <code>call</code>, <code>eval</code>)</h3>
+        <p>Generate entire rules dynamically for multiple binaries or libraries without copy-pasting boilerplate:</p>
+        <pre><code><span class="k">define</span> PROGRAM_template
+<span class="t">$(1)</span><span class="o">:</span> $(2)
+<span class="tab-mark">&rarr;</span>$$(CC) $$(CFLAGS) $$^ -o $$@
+<span class="k">endef</span>
+
+<span class="f">$(eval $(call PROGRAM_template,client,client.o net.o))</span>
+<span class="f">$(eval $(call PROGRAM_template,server,server.o net.o))</span></code></pre>
+      </article>
+
+      <article class="lesson" id="p2">
+        <h3>5.2 Debugging Make (<code>-n</code>, <code>-p</code>, <code>--debug</code>)</h3>
+        <pre><code><span class="c"># Dry run: print commands without executing them</span>
+make -n
+
+<span class="c"># Print Make's internal database of rules and variables</span>
+make -p
+
+<span class="c"># Explain why targets are being rebuilt</span>
+make --debug=b
+
+<span class="c"># Print variables at parse time</span>
+<span class="f">$(info SRCS=$(SRCS))</span>
+<span class="f">$(warning Using fallback configuration)</span>
+<span class="f">$(error Fatal: TARGET is not defined)</span></code></pre>
+      </article>
+
+      <article class="lesson" id="p3">
+        <h3>5.3 Cross-Compilation &amp; Toolchains</h3>
+        <p>Use a configurable <code>CROSS_COMPILE</code> prefix so the same Makefile builds for x86_64, ARM, or RISC-V:</p>
+        <pre><code><span class="v">CROSS_COMPILE</span> <span class="o">?=</span>
+<span class="v">CC</span>            <span class="o">:=</span> $(CROSS_COMPILE)gcc
+<span class="v">AR</span>            <span class="o">:=</span> $(CROSS_COMPILE)ar
+
+<span class="c"># Example invocation:</span>
+<span class="c"># make CROSS_COMPILE=aarch64-linux-gnu-</span></code></pre>
+      </article>
+
+      <article class="lesson" id="p4">
+        <h3>5.4 Real-World C/C++ Project Template</h3>
+        <p>A clean, production-ready Makefile combining strict warnings, Debug/Release switching, automatic header dependencies, order-only build directories, and phony targets:</p>
+        <pre><code><span class="v">CC</span>       <span class="o">:=</span> gcc
+<span class="v">MODE</span>     <span class="o">?=</span> debug
+<span class="v">TARGET</span>   <span class="o">:=</span> build/app
+<span class="v">SRCS</span>     <span class="o">:=</span> <span class="f">$(wildcard src/*.c)</span>
+<span class="v">OBJS</span>     <span class="o">:=</span> <span class="f">$(patsubst src/%.c,build/%.o,$(SRCS))</span>
+<span class="v">DEPS</span>     <span class="o">:=</span> $(OBJS:.o=.d)
+
+<span class="v">CPPFLAGS</span> <span class="o">:=</span> -Iinclude -MMD -MP
+<span class="v">CFLAGS</span>   <span class="o">:=</span> -Wall -Wextra -Werror
+<span class="k">ifeq</span> ($(MODE),release)
+    <span class="v">CFLAGS</span> <span class="o">+=</span> -O3 -DNDEBUG
+<span class="k">else</span>
+    <span class="v">CFLAGS</span> <span class="o">+=</span> -g -O0
+<span class="k">endif</span>
+
+<span class="k">.PHONY</span><span class="o">:</span> all clean
+
+<span class="t">all</span><span class="o">:</span> $(TARGET)
+
+<span class="t">$(TARGET)</span><span class="o">:</span> $(OBJS) | build
+<span class="tab-mark">&rarr;</span>$(CC) <span class="a">$^</span> -o <span class="a">$@</span>
+
+<span class="t">build/%.o</span><span class="o">:</span> src/%.c | build
+<span class="tab-mark">&rarr;</span>$(CC) $(CPPFLAGS) $(CFLAGS) -c <span class="a">$&lt;</span> -o <span class="a">$@</span>
+
+<span class="t">build</span><span class="o">:</span>
+<span class="tab-mark">&rarr;</span>mkdir -p <span class="a">$@</span>
+
+<span class="t">clean</span><span class="o">:</span>
+<span class="tab-mark">&rarr;</span>rm -rf build
+
+<span class="k">-include</span> $(DEPS)</code></pre>
+      </article>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- STATIC QUICK-REFERENCE CHEAT SHEET                                -->
+    <!-- ================================================================= -->
+    <section id="cheatsheet">
+      <div class="module-header">
+        <span class="badge">Reference</span>
+        <h2>Quick-Reference Cheat Sheet</h2>
+      </div>
+
+      <h3>Automatic Variables</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>$@</code></td><td>File name of the target</td></tr>
+            <tr><td><code>$&lt;</code></td><td>Name of the first prerequisite</td></tr>
+            <tr><td><code>$^</code></td><td>Names of all prerequisites (deduplicated)</td></tr>
+            <tr><td><code>$?</code></td><td>Prerequisites newer than the target</td></tr>
+            <tr><td><code>$*</code></td><td>Stem matched by <code>%</code> in a pattern rule</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Assignment Operators</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operator</th><th>Type</th><th>Behavior</th></tr></thead>
+          <tbody>
+            <tr><td><code>=</code></td><td>Recursive</td><td>Expanded every time the variable is referenced</td></tr>
+            <tr><td><code>:=</code></td><td>Immediate</td><td>Expanded once at the point of assignment (preferred)</td></tr>
+            <tr><td><code>?=</code></td><td>Conditional</td><td>Assigned only if the variable is not already defined</td></tr>
+            <tr><td><code>+=</code></td><td>Append</td><td>Appends value to an existing variable</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Common CLI Flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>-n</code> / <code>--dry-run</code></td><td>Print recipes without executing them</td></tr>
+            <tr><td><code>-B</code> / <code>--always-make</code></td><td>Unconditionally rebuild all targets</td></tr>
+            <tr><td><code>-j N</code></td><td>Run up to <code>N</code> recipes in parallel</td></tr>
+            <tr><td><code>-O</code></td><td>Synchronize output per target during parallel builds</td></tr>
+            <tr><td><code>-p</code></td><td>Print internal database of rules and variables</td></tr>
+            <tr><td><code>--debug=b</code></td><td>Basic debug output explaining why targets rebuild</td></tr>
+            <tr><td><code>-f FILE</code></td><td>Read <code>FILE</code> instead of <code>Makefile</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Built-in Functions</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Function</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>$(wildcard *.c)</code></td><td>List files matching a glob pattern</td></tr>
+            <tr><td><code>$(patsubst %.c,%.o,$(SRCS))</code></td><td>Substitute patterns across words</td></tr>
+            <tr><td><code>$(filter %.c,$(FILES))</code></td><td>Keep only words matching the pattern</td></tr>
+            <tr><td><code>$(subst from,to,text)</code></td><td>Literal string replacement</td></tr>
+            <tr><td><code>$(shell cmd)</code></td><td>Run a shell command and capture stdout</td></tr>
+            <tr><td><code>$(info msg)</code> / <code>$(error msg)</code></td><td>Print diagnostic messages or halt the build</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      GNU Make: Zero to Pro &mdash; Static, read-only HTML/CSS documentation. No JavaScript, no external requests, no tracking.
+    </footer>
+  </main>
+</body>
+</html>
